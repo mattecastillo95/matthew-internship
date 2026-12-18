@@ -13,23 +13,7 @@
   pointer-events: none;
 }
 
-#section-collections .owl-prev,
-#section-collections .owl-next {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  font-size: 18px;
-}
-
-#section-collections button:focus-visible,
-#section-collections a:focus-visible img,
-#section-collections a:focus-visible h4 {
-  outline: 3px solid #6141d9;
-  outline-offset: -3px;
-}
-
 #section-collections .skeleton-box {
-  display: block;
   margin: 0 auto;
 }
 
@@ -40,10 +24,4 @@
 #section-collections .nft_coll_info .skeleton-box + .skeleton-box {
   margin-top: 8px;
   margin-bottom: 6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #section-collections .skeleton-box::after {
-    animation: none;
-  }
 }
