@@ -878,7 +878,7 @@ header:not(.header-mobile) #mainmenu > li:hover ul.mega {
   color: white;
 }
 
-@media (max-width: 991px) {
+@media (max-width: 991.98px) {
   #mainmenu {
     display: none;
   }
@@ -15488,7 +15488,7 @@ img {
   }
 }
 
-@media only screen and (max-width: 992px) {
+@media only screen and (max-width: 991.98px) {
   .de-submenu {
     position: fixed;
   }

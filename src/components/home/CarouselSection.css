@@ -1,0 +1,24 @@
+.carousel-section .owl-prev,
+.carousel-section .owl-next {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 18px;
+}
+
+.carousel-section button:focus-visible,
+.carousel-section a:focus-visible img,
+.carousel-section a:focus-visible h4 {
+  outline: 3px solid #6141d9;
+  outline-offset: -3px;
+}
+
+.carousel-section .skeleton-box {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-section .skeleton-box::after {
+    animation: none;
+  }
+}
