@@ -1,0 +1,101 @@
+.author-page .d_profile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.author-page .profile_avatar {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.author-page .profile_avatar img {
+  height: 150px;
+  object-fit: cover;
+}
+
+.author-page .profile_avatar i {
+  top: 110px;
+  left: 110px;
+  margin: 0;
+}
+
+.author-page .profile_name {
+  display: grid;
+  gap: 6px;
+  width: 275px;
+  max-width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+
+.author-page .profile_name h4 {
+  margin: 0;
+}
+
+.author-page .wallet-row,
+.author-page .profile_follow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.author-page .profile_follower {
+  margin: 0;
+}
+
+.author-page .profile_follow .btn-main {
+  min-width: 132px;
+  padding-inline: 30px;
+}
+
+.author-page #btn_copy {
+  position: static;
+  padding: 7px 10px;
+  background: white;
+  color: #6141d9;
+  font-weight: 600;
+}
+
+.author-page .wallet-feedback:empty {
+  display: none;
+}
+
+.author-page .wallet-feedback {
+  font-size: 14px;
+}
+
+.author-page .wallet-feedback input {
+  width: 100%;
+}
+
+.author-page button:focus-visible,
+.author-page a:focus-visible img,
+.author-page a:focus-visible h4 {
+  outline: 3px solid #6141d9;
+  outline-offset: 2px;
+}
+
+.author-page .skeleton-box {
+  display: block;
+}
+
+@media (max-width: 575px) {
+  .author-page .profile_avatar {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .author-page .skeleton-box::after {
+    animation: none;
+  }
+}
