@@ -1,0 +1,38 @@
+#section-popular .author_list {
+  column-gap: 36px;
+}
+
+#section-popular .author_list li {
+  break-inside: avoid;
+  min-height: 50px;
+}
+
+#section-popular .pp-author {
+  display: block;
+  height: 50px;
+  object-fit: cover;
+}
+
+#section-popular .author_list_info {
+  overflow-wrap: anywhere;
+}
+
+#section-popular .skeleton-box {
+  display: block;
+}
+
+#section-popular .author_list_info .skeleton-box + .skeleton-box {
+  margin-top: 9px;
+}
+
+@media (min-width: 481px) and (max-width: 575.98px) {
+  #section-popular .author_list_info {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #section-popular .skeleton-box::after {
+    animation: none;
+  }
+}

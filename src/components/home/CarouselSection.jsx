@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React from "react";
+import useMarketplaceData from "../../hooks/useMarketplaceData";
 import { useKeenSlider } from "keen-slider/react";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa";
 import "keen-slider/keen-slider.min.css";
@@ -83,37 +83,7 @@ export default function CarouselSection({
   Card,
   Placeholder,
 }) {
-  const [items, setItems] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    async function loadItems() {
-      setFailed(false);
-      try {
-        const { data } = await axios.get(url, {
-          signal,
-          timeout: 15000,
-        });
-        if (!Array.isArray(data)) {
-          throw new Error("Unexpected items response");
-        }
-        if (!signal.aborted) {
-          setItems(data);
-        }
-      } catch {
-        if (!signal.aborted) {
-          setFailed(true);
-        }
-      }
-    }
-
-    loadItems();
-    return () => controller.abort();
-  }, [url, attempt]);
+  const { data: items, failed, retry } = useMarketplaceData(url);
 
   return (
     <section id={id} className="carousel-section no-bottom">
@@ -125,11 +95,7 @@ export default function CarouselSection({
         {failed ? (
           <div role="alert" className="text-center">
             <p>Couldn't load {noun}s.</p>
-            <button
-              type="button"
-              className="btn-main"
-              onClick={() => setAttempt(attempt + 1)}
-            >
+            <button type="button" className="btn-main" onClick={retry}>
               Try again
             </button>
           </div>
