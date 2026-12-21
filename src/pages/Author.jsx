@@ -1,12 +1,89 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import AuthorItems from "../components/author/AuthorItems";
+import { NftSkeleton } from "../components/UI/NftCard";
 import Skeleton from "../components/UI/Skeleton";
 import useMarketplaceData from "../hooks/useMarketplaceData";
 import AuthorBanner from "../images/author_banner.jpg";
+import "./Author.css";
 
 const authorsUrl =
   "https://us-central1-nft-cloud-functions.cloudfunctions.net/authors";
+
+function FollowAuthor({ followers }) {
+  const [following, setFollowing] = useState(false);
+  const count = followers + (following ? 1 : 0);
+
+  return (
+    <div className="profile_follow">
+      <span className="profile_follower" aria-live="polite" aria-atomic="true">
+        {count} {count === 1 ? "follower" : "followers"}
+      </span>
+      <button
+        type="button"
+        className="btn-main"
+        onClick={() => setFollowing((current) => !current)}
+      >
+        {following ? "Unfollow" : "Follow"}
+      </button>
+    </div>
+  );
+}
+
+function WalletAddress({ address }) {
+  const [status, setStatus] = useState("idle");
+
+  useEffect(() => {
+    if (status !== "copied") return;
+    const timer = setTimeout(() => setStatus("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  async function copyAddress() {
+    setStatus("copying");
+    try {
+      await navigator.clipboard.writeText(address);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    <>
+      <div className="wallet-row">
+        <span id="wallet" className="profile_wallet" title={address}>
+          {address}
+        </span>
+        <button
+          id="btn_copy"
+          type="button"
+          title="Copy wallet address"
+          disabled={status === "copying"}
+          onClick={copyAddress}
+        >
+          {status === "copied" ? "Copied!" : "Copy"}
+        </button>
+      </div>
+      <div className="wallet-feedback" role="status">
+        {status === "copied" && (
+          <span className="visually-hidden">Wallet address copied.</span>
+        )}
+        {status === "failed" && (
+          <>
+            Copy unavailable. Select the full address below.
+            <input
+              aria-label="Full wallet address"
+              readOnly
+              value={address}
+              onFocus={(event) => event.target.select()}
+            />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
 
 function Profile({ author }) {
   const { authorName, authorImage, tag, address, followers } = author;
@@ -14,35 +91,47 @@ function Profile({ author }) {
   return (
     <>
       <div className="d_profile de-flex">
-        <div className="de-flex-col">
-          <div className="profile_avatar">
-            <img src={authorImage} alt={authorName} />
-            <i className="fa fa-check" aria-hidden="true"></i>
-            <div className="profile_name">
-              <h4>
-                {authorName}
-                <span className="profile_username">@{tag}</span>
-                <span id="wallet" className="profile_wallet" title={address}>
-                  {address}
-                </span>
-                <button id="btn_copy" title="Copy Text">
-                  Copy
-                </button>
-              </h4>
-            </div>
+        <div className="profile_avatar">
+          <img src={authorImage} alt={authorName} />
+          <i className="fa fa-check" aria-hidden="true"></i>
+          <div className="profile_name">
+            <h4>{authorName}</h4>
+            <span className="profile_username">@{tag}</span>
+            <WalletAddress address={address} />
           </div>
         </div>
-        <div className="profile_follow de-flex">
-          <div className="de-flex-col">
-            <div className="profile_follower">{followers} followers</div>
-            <Link to="#" className="btn-main">
-              Follow
-            </Link>
-          </div>
-        </div>
+        <FollowAuthor followers={followers} />
       </div>
       <AuthorItems author={author} />
     </>
+  );
+}
+
+function ProfileSkeleton() {
+  return (
+    <div role="status" aria-label="Loading seller profile">
+      <div className="d_profile de-flex" aria-hidden="true">
+        <div className="profile_avatar">
+          <Skeleton width="150px" height="150px" borderRadius="50%" />
+          <div className="profile_name">
+            <Skeleton width="160px" height="24px" />
+            <Skeleton width="100px" height="16px" />
+            <Skeleton width="100%" height="20px" />
+          </div>
+        </div>
+        <div className="profile_follow">
+          <Skeleton width="100px" height="16px" />
+          <Skeleton width="132px" height="40px" borderRadius="6px" />
+        </div>
+      </div>
+      <div className="row" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, index) => (
+          <div className="col-lg-3 col-sm-6" key={index}>
+            <NftSkeleton />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -63,14 +152,7 @@ function AuthorContent({ authorId }) {
     );
   }
 
-  if (url && !data) {
-    return (
-      <div role="status" aria-label="Loading seller profile">
-        <Skeleton width="150px" height="150px" borderRadius="50%" />
-        <Skeleton width="200px" height="24px" />
-      </div>
-    );
-  }
+  if (url && !data) return <ProfileSkeleton />;
 
   if (
     String(data?.authorId) !== authorId ||
@@ -84,7 +166,7 @@ function AuthorContent({ authorId }) {
     );
   }
 
-  return <Profile author={data} />;
+  return <Profile key={authorId} author={data} />;
 }
 
 export default function Author() {
@@ -104,7 +186,7 @@ export default function Author() {
           className="text-light"
           style={{ background: `url(${AuthorBanner}) top` }}
         ></section>
-        <section aria-label="Seller profile">
+        <section className="author-page" aria-label="Seller profile">
           <div className="container">
             <AuthorContent authorId={authorId} />
           </div>
