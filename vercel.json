@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/explore", "destination": "/index.html" },
+    { "source": "/author/:path*", "destination": "/index.html" },
+    { "source": "/item-details/:path*", "destination": "/index.html" }
+  ]
+}

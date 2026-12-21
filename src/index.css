@@ -10,3 +10,24 @@
 @import "./css/styles/style.css";
 @import "./css/colors/scheme-01.css";
 @import "./css/styles/coloring.css";
+
+/* Keep offscreen controls from receiving a click before they fade in. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-aos]:not(.aos-animate) {
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body [data-aos] {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+body [data-aos]:has(:focus-visible) {
+  transition: none;
+  transform: none;
+  opacity: 1;
+}
