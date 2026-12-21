@@ -87,7 +87,7 @@ export default function CarouselSection({
 
   return (
     <section id={id} className="carousel-section no-bottom">
-      <div className="container">
+      <div className="container" data-aos="fade-up">
         <div className="text-center">
           <h2>{title}</h2>
           <div className="small-border bg-color-2"></div>

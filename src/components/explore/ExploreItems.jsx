@@ -69,7 +69,7 @@ function ExploreResults({ filter }) {
     <>
       <div className="row">
         {visibleItems.map((item) => (
-          <div className="col-lg-3 col-sm-6" key={item.nftId}>
+          <div className="col-lg-3 col-sm-6" key={item.nftId} data-aos="fade">
             <NftCard item={resolveAuthor(item, items)} />
           </div>
         ))}
