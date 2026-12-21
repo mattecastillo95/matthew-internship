@@ -1,80 +1,115 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import AuthorImage from "../../images/author_thumbnail.jpg";
-import nftImage from "../../images/nftImage.jpg";
+import React, { useState } from "react";
+import useMarketplaceData from "../../hooks/useMarketplaceData";
+import { NftCard, NftSkeleton } from "../UI/NftCard";
+import "./ExploreItems.css";
 
-const ExploreItems = () => {
+const exploreUrl =
+  "https://us-central1-nft-cloud-functions.cloudfunctions.net/explore";
+const initialCount = 8;
+const pageSize = 4;
+
+function isItemList(data) {
+  return (
+    Array.isArray(data) &&
+    data.every(
+      (item) =>
+        /^\d+$/.test(item?.nftId) &&
+        /^\d+$/.test(item.authorId) &&
+        typeof item.title === "string" &&
+        typeof item.nftImage === "string" &&
+        typeof item.authorImage === "string" &&
+        Number.isFinite(item.price) &&
+        Number.isFinite(item.likes)
+    )
+  );
+}
+
+function resolveAuthor(item, items) {
+  // Explore returns the seller's list ID (1) for Teal Ocean. The same
+  // seller appears elsewhere in the feed with her working profile ID.
+  if (item.authorId !== 1) return item;
+  const owner = items.find(
+    (other) => other.authorId !== 1 && other.authorImage === item.authorImage
+  );
+  return owner ? { ...item, authorId: owner.authorId } : item;
+}
+
+function ExploreResults({ filter }) {
+  const [visibleCount, setVisibleCount] = useState(initialCount);
+  const url = filter ? `${exploreUrl}?filter=${filter}` : exploreUrl;
+  const { data: items, failed, retry } = useMarketplaceData(url, isItemList);
+
+  if (failed) {
+    return (
+      <div className="text-center" role="alert">
+        <p>Couldn't load items.</p>
+        <button type="button" className="btn-main" onClick={retry}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (!items) {
+    return (
+      <div className="row" role="status" aria-label="Loading items">
+        {Array.from({ length: initialCount }, (_, index) => (
+          <div key={index} className="col-lg-3 col-sm-6" aria-hidden="true">
+            <NftSkeleton />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (!items.length) return <p className="text-center">No items available.</p>;
+
+  const visibleItems = items.slice(0, visibleCount);
   return (
     <>
-      <div>
-        <select id="filter-items" defaultValue="">
-          <option value="">Default</option>
-          <option value="price_low_to_high">Price, Low to High</option>
-          <option value="price_high_to_low">Price, High to Low</option>
-          <option value="likes_high_to_low">Most liked</option>
-        </select>
-      </div>
-      {new Array(8).fill(0).map((_, index) => (
-        <div
-          key={index}
-          className="d-item col-lg-3 col-md-6 col-sm-6 col-xs-12"
-          style={{ display: "block", backgroundSize: "cover" }}
-        >
-          <div className="nft__item">
-            <div className="author_list_pp">
-              <Link
-                to="/author"
-                data-bs-toggle="tooltip"
-                data-bs-placement="top"
-              >
-                <img className="lazy" src={AuthorImage} alt="" />
-                <i className="fa fa-check"></i>
-              </Link>
-            </div>
-            <div className="de_countdown">5h 30m 32s</div>
-
-            <div className="nft__item_wrap">
-              <div className="nft__item_extra">
-                <div className="nft__item_buttons">
-                  <button>Buy Now</button>
-                  <div className="nft__item_share">
-                    <h4>Share</h4>
-                    <a href="" target="_blank" rel="noreferrer">
-                      <i className="fa fa-facebook fa-lg"></i>
-                    </a>
-                    <a href="" target="_blank" rel="noreferrer">
-                      <i className="fa fa-twitter fa-lg"></i>
-                    </a>
-                    <a href="">
-                      <i className="fa fa-envelope fa-lg"></i>
-                    </a>
-                  </div>
-                </div>
-              </div>
-              <Link to="/item-details">
-                <img src={nftImage} className="lazy nft__item_preview" alt="" />
-              </Link>
-            </div>
-            <div className="nft__item_info">
-              <Link to="/item-details">
-                <h4>Pinky Ocean</h4>
-              </Link>
-              <div className="nft__item_price">1.74 ETH</div>
-              <div className="nft__item_like">
-                <i className="fa fa-heart"></i>
-                <span>69</span>
-              </div>
-            </div>
+      <div className="row">
+        {visibleItems.map((item) => (
+          <div className="col-lg-3 col-sm-6" key={item.nftId}>
+            <NftCard item={resolveAuthor(item, items)} />
           </div>
-        </div>
-      ))}
-      <div className="col-md-12 text-center">
-        <Link to="" id="loadmore" className="btn-main lead">
-          Load more
-        </Link>
+        ))}
       </div>
+      <p className="visually-hidden" role="status">
+        Showing {visibleItems.length} of {items.length} items
+      </p>
+      {visibleCount < items.length && (
+        <div className="text-center">
+          <button
+            type="button"
+            id="loadmore"
+            className="btn-main lead"
+            onClick={() => setVisibleCount((count) => count + pageSize)}
+          >
+            Load more
+          </button>
+        </div>
+      )}
     </>
   );
-};
+}
 
-export default ExploreItems;
+export default function ExploreItems() {
+  const [filter, setFilter] = useState("");
+
+  return (
+    <div className="explore-items col-12">
+      <select
+        id="filter-items"
+        aria-label="Sort items"
+        value={filter}
+        onChange={(event) => setFilter(event.target.value)}
+      >
+        <option value="">Default</option>
+        <option value="price_low_to_high">Price, Low to High</option>
+        <option value="price_high_to_low">Price, High to Low</option>
+        <option value="likes_high_to_low">Most liked</option>
+      </select>
+      <ExploreResults key={filter} filter={filter} />
+    </div>
+  );
+}
