@@ -3,40 +3,66 @@ import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import Skeleton from "../components/UI/Skeleton";
 import EthImage from "../images/ethereum.svg";
-import AuthorImage from "../images/author_thumbnail.jpg";
-import nftImage from "../images/nftImage.jpg";
+import "./ItemDetails.css";
 
 const itemDetailsUrl =
   "https://us-central1-nft-cloud-functions.cloudfunctions.net/itemDetails";
 
-// The starter cards outside Hot Collections still link to /item-details without an ID.
-const previewItem = {
-  title: "Rainbow Style",
-  tag: 194,
-  nftImage,
-  views: 100,
-  likes: 74,
-  description:
-    "doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
-  ownerName: "Monica Lucas",
-  ownerImage: AuthorImage,
-  creatorName: "Monica Lucas",
-  creatorImage: AuthorImage,
-  price: 1.85,
-};
+function ItemAuthor({ label, name, image, id }) {
+  const url = `/author/${id}`;
 
-function ItemAuthor({ name, image, id }) {
-  const url = id ? `/author/${id}` : "/author";
   return (
-    <div className="item_author">
-      <div className="author_list_pp">
-        <Link to={url} aria-label={`View profile of ${name}`}>
-          <img className="lazy" src={image} alt="" />
-          <i className="fa fa-check" aria-hidden="true"></i>
-        </Link>
+    <div className="item-credit">
+      <h6>{label}</h6>
+      <div className="item_author">
+        <div className="author_list_pp">
+          <Link to={url} aria-label={`View profile of ${name}`}>
+            <img src={image} alt="" />
+            <i className="fa fa-check" aria-hidden="true"></i>
+          </Link>
+        </div>
+        <div className="author_list_info">
+          <Link to={url}>{name}</Link>
+        </div>
       </div>
-      <div className="author_list_info">
-        <Link to={url}>{name}</Link>
+    </div>
+  );
+}
+
+function ItemSkeleton() {
+  return (
+    <div className="row" role="status" aria-label="Loading NFT">
+      <div className="col-md-6" aria-hidden="true">
+        <div className="item-artwork">
+          <Skeleton width="100%" height="100%" borderRadius="8px" />
+        </div>
+      </div>
+      <div className="col-md-6" aria-hidden="true">
+        <div className="item_info">
+          <Skeleton width="75%" height="44px" />
+          <div className="d-flex gap-2 mt-3 mb-4">
+            <Skeleton width="80px" height="30px" />
+            <Skeleton width="80px" height="30px" />
+          </div>
+          <div className="d-grid gap-2 mb-4">
+            <Skeleton width="100%" height="16px" />
+            <Skeleton width="100%" height="16px" />
+            <Skeleton width="65%" height="16px" />
+          </div>
+          {["Owner", "Creator"].map((role) => (
+            <div key={role} className="item-credit">
+              <Skeleton width="60px" height="16px" />
+              <div className="item_author mt-3">
+                <Skeleton width="50px" height="50px" borderRadius="50%" />
+                <Skeleton width="130px" height="16px" />
+              </div>
+            </div>
+          ))}
+          <Skeleton width="45px" height="16px" />
+          <div className="mt-3">
+            <Skeleton width="100px" height="32px" />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -47,56 +73,66 @@ function ItemContent({ item }) {
 
   return (
     <div className="row">
-      <div className="col-md-6 text-center">
-        <img
-          src={item.nftImage}
-          className="img-fluid img-rounded mb-sm-30 nft-image"
-          alt={title}
-        />
+      <div className="col-md-6">
+        <div className="item-artwork">
+          <img
+            src={item.nftImage}
+            className="img-rounded nft-image"
+            alt={title}
+          />
+        </div>
       </div>
       <div className="col-md-6">
         <div className="item_info">
           <h2>{title}</h2>
           <div className="item_info_counts">
             <div className="item_info_views">
-              <i className="fa fa-eye" aria-hidden="true"></i>
+              <i className="fa fa-eye" role="img" aria-label="Views"></i>
               {item.views}
             </div>
             <div className="item_info_like">
-              <i className="fa fa-heart" aria-hidden="true"></i>
+              <i className="fa fa-heart" role="img" aria-label="Likes"></i>
               {item.likes}
             </div>
           </div>
           <p>{item.description}</p>
-          <div className="d-flex flex-row">
-            <div className="mr40">
-              <h6>Owner</h6>
-              <ItemAuthor
-                name={item.ownerName}
-                image={item.ownerImage}
-                id={item.ownerId}
-              />
-            </div>
-          </div>
-          <div className="de_tab tab_simple">
-            <div className="de_tab_content">
-              <h6>Creator</h6>
-              <ItemAuthor
-                name={item.creatorName}
-                image={item.creatorImage}
-                id={item.creatorId}
-              />
-            </div>
-            <div className="spacer-40"></div>
-            <h6>Price</h6>
-            <div className="nft-item-price">
-              <img src={EthImage} alt="ETH" />
-              <span>{item.price}</span>
-            </div>
+          <ItemAuthor
+            label="Owner"
+            name={item.ownerName}
+            image={item.ownerImage}
+            id={item.ownerId}
+          />
+          <ItemAuthor
+            label="Creator"
+            name={item.creatorName}
+            image={item.creatorImage}
+            id={item.creatorId}
+          />
+          <h6>Price</h6>
+          <div className="nft-item-price">
+            <img src={EthImage} alt="ETH" />
+            <span>{item.price}</span>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function hasItemDetails(item) {
+  return (
+    [
+      item.title,
+      item.description,
+      item.nftImage,
+      item.ownerName,
+      item.ownerImage,
+      item.creatorName,
+      item.creatorImage,
+    ].every((value) => typeof value === "string" && value.trim()) &&
+    /^\d+$/.test(item.ownerId) &&
+    /^\d+$/.test(item.creatorId) &&
+    [item.tag, item.views, item.likes, item.price].every(Number.isFinite)
   );
 }
 
@@ -124,6 +160,10 @@ function ItemById({ nftId }) {
         if (signal.aborted) return;
         if (String(data?.nftId) !== nftId) {
           setError("missing");
+          return;
+        }
+        if (!hasItemDetails(data)) {
+          setError("failed");
           return;
         }
         setItem(data);
@@ -155,33 +195,14 @@ function ItemById({ nftId }) {
             </button>
           </>
         )}
-        <Link className="d-block" to="/">
-          Back to home
+        <Link className="d-block" to="/explore">
+          Explore items
         </Link>
       </div>
     );
   }
 
-  if (!item) {
-    return (
-      <div className="row" role="status" aria-label="Loading NFT">
-        <div className="col-md-6">
-          <Skeleton
-            width="100%"
-            height="min(80vw, 500px)"
-            borderRadius="10px"
-          />
-        </div>
-        <div className="col-md-6">
-          <Skeleton width="70%" height="36px" />
-          <Skeleton width="35%" height="26px" />
-          <Skeleton width="100%" height="90px" />
-        </div>
-      </div>
-    );
-  }
-
-  return <ItemContent item={item} />;
+  return item ? <ItemContent item={item} /> : <ItemSkeleton />;
 }
 
 export default function ItemDetails() {
@@ -195,13 +216,12 @@ export default function ItemDetails() {
     <div id="wrapper">
       <div className="no-bottom no-top" id="content">
         <div id="top"></div>
-        <section className="mt90 sm-mt-0">
+        <section
+          className="item-details mt90 sm-mt-0"
+          aria-label="Item details"
+        >
           <div className="container">
-            {nftId ? (
-              <ItemById key={nftId} nftId={nftId} />
-            ) : (
-              <ItemContent item={previewItem} />
-            )}
+            <ItemById key={nftId} nftId={nftId} />
           </div>
         </section>
       </div>

@@ -1,0 +1,67 @@
+.item-details .item-artwork {
+  aspect-ratio: 5 / 4;
+  max-height: 75vh;
+}
+
+.item-details .nft-image {
+  display: block;
+  object-fit: contain;
+}
+
+.item-details .item-credit {
+  margin-bottom: 20px;
+}
+
+.item-details .item_author {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.item-details .author_list_pp {
+  position: relative;
+  flex: 0 0 50px;
+  margin: 0;
+}
+
+.item-details .author_list_pp img {
+  display: block;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.item-details .author_list_info {
+  padding: 0;
+}
+
+.item-details .item_info {
+  overflow-wrap: anywhere;
+}
+
+.item-details a:focus-visible,
+.item-details button:focus-visible,
+.item-details a:focus-visible img {
+  outline: 3px solid #6141d9;
+  outline-offset: 3px;
+}
+
+.item-details .skeleton-box {
+  display: block;
+  border-radius: 4px;
+}
+
+@media (max-width: 767px) {
+  .item-details .item-artwork {
+    margin-bottom: 24px;
+  }
+
+  .item-details .item_info {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-details .skeleton-box::after {
+    animation: none;
+  }
+}
