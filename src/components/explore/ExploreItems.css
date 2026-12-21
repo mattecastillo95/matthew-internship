@@ -1,0 +1,17 @@
+.explore-items #filter-items:focus-visible,
+.explore-items button:focus-visible,
+.explore-items a:focus-visible img,
+.explore-items a:focus-visible h4 {
+  outline: 3px solid #6141d9;
+  outline-offset: 2px;
+}
+
+.explore-items .skeleton-box {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-items .skeleton-box::after {
+    animation: none;
+  }
+}
